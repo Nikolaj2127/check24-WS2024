@@ -5,7 +5,7 @@ from pydantic import BaseModel
 import pandas as pd
 from solver import solver_function
 from mergeData import mergeData
-from typing import List
+from typing import List, Literal
 
 app = FastAPI()
 
@@ -29,13 +29,14 @@ bc_streaming_package = pd.read_csv('./data/bc_streaming_package.csv')
 merged_data = mergeData(bc_game, bc_streaming_offer, bc_streaming_package)
 
 class SolveResponse(BaseModel):
-    selected_packages: List[float]
+    selected_packages: List[int]
     objective_value: float | None
     merged_data: List[dict]
+    uncovered: List[dict] = []  # games no package can show in the requested way
     error: str
 
 class SolveRequest(BaseModel):
-    subType: str
+    subType: Literal['monthly', 'yearly']
     isLive: bool
     isHighlights: bool
     teams: List[str]
